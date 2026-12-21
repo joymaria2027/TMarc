@@ -15,7 +15,7 @@ pushes to `main`, ordered **lint → typecheck → test → build**.
 > **Never run a bare `npx tsc --noEmit`.** The root `tsconfig.json` sets
 > `"files": []` for project references, so that command compiles zero files and
 > exits 0. Always use `npm run typecheck`. See the "root-tsconfig trap" section
-> in `CLAUDE.md`.
+> in `CODING_STANDARDS.md`.
 
 ## What does NOT run
 
