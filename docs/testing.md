@@ -1,21 +1,8 @@
 # Testing
 
-## What runs
-
-```bash
-npm test          # 819 tests / 111 files, jsdom, ~50s
-npm run lint      # eslint . — 0 errors, ~1201 warnings
-npm run typecheck # tsc --noEmit -p tsconfig.app.json — must be 0 errors
-npm run build     # vite build
-```
-
-CI (`.github/workflows/ci.yml`) runs the same four on every pull request and on
-pushes to `main`, ordered **lint → typecheck → test → build**.
-
-> **Never run a bare `npx tsc --noEmit`.** The root `tsconfig.json` sets
-> `"files": []` for project references, so that command compiles zero files and
-> exits 0. Always use `npm run typecheck`. See the "root-tsconfig trap" section
-> in `CODING_STANDARDS.md`.
+`AGENTS.md` holds the verify gate. This file covers what the gate does not
+reach: `supabase/**`, the Deno settlement test, and the limits of the
+migration-text pattern.
 
 ## What does NOT run
 
@@ -71,7 +58,7 @@ Vitest suite — read the next section before trusting that.
 
 ## The migration-text test pattern
 
-Roughly 27 test files under `src/` read source or migration files off disk with
+Test files under `src/` read source or migration files off disk with
 `fs.readFileSync` and assert on their **text**, rather than executing any SQL.
 Canonical example: `src/lib/__tests__/modempayWebhookDedup.test.ts`.
 
