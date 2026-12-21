@@ -122,7 +122,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-dvh">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
         Skip to content
       </a>
@@ -166,7 +166,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             </Link>
           )}
         </div>
-        <nav aria-label="Primary" className="flex-1 space-y-0.5 p-3 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 14rem)' }}>
+        <nav aria-label="Primary" className="flex-1 space-y-0.5 p-3 overflow-y-auto" style={{ maxHeight: 'calc(100dvh - 14rem)' }}>
           {visibleNav
             .slice()
             .sort((a, b) => (a.groupOrder ?? 9) - (b.groupOrder ?? 9))
@@ -222,7 +222,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             Sign Out
           </Button>
           <div className="mt-2 px-1">
-            <ThemeToggle />
+            <ThemeToggle tone="inverse" />
           </div>
         </div>
       </aside>

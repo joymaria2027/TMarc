@@ -210,8 +210,6 @@ export default function ShopPage() {
 
   const filtersActive = search !== "" || btFilter !== "all" || catFilter !== "all" || maxPrice != null || sort !== "newest";
 
-  const productCount = products.length;
-
   return (
     <StorefrontLayout>
       {/* Screen-reader announcements for cart + filtering */}
@@ -220,10 +218,10 @@ export default function ShopPage() {
       </div>
 
       {/* Full-bleed split hero — Depop's Men|Women panels: two visitor types, two doors */}
-      <section aria-label="Shop highlights" className="relative -mx-4 -mt-6 mb-8 overflow-hidden bg-[#1c1a17] text-[#f3efe8]">
+      <section aria-label="Shop highlights" className="relative -mx-4 -mt-6 mb-8 overflow-hidden bg-sidebar text-sidebar-foreground">
         <div className="absolute inset-0" aria-hidden="true">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(198,124,44,0.28),transparent_55%)]" />
-          <div className="absolute inset-0 opacity-[0.14] [background-image:repeating-linear-gradient(115deg,transparent_0px,transparent_2px,rgba(255,255,255,0.16)_3px,transparent_4px)]" />
+          <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at top right, hsl(var(--sidebar-primary) / 0.26), transparent 55%)' }} />
+          <div className="absolute inset-0 opacity-[0.14]" style={{ backgroundImage: 'repeating-linear-gradient(115deg, transparent 0px, transparent 2px, hsl(var(--sidebar-foreground) / 0.16) 3px, transparent 4px)' }} />
         </div>
         <div className="relative container mx-auto px-4 pt-12 pb-10 md:pt-16 md:pb-14">
           <div className="grid md:grid-cols-[1fr_auto_1fr] gap-8 md:gap-0 items-center">
@@ -232,47 +230,37 @@ export default function ShopPage() {
               <h1 className="font-display text-4xl md:text-5xl lg:text-6xl leading-[1.02] tracking-tight max-w-2xl">
                 Order from stores near you.
               </h1>
-              <p className="mt-3 max-w-xl text-[#d8d2c6] text-base md:text-lg">
+              <p className="mt-3 max-w-xl text-sidebar-foreground/80 text-base md:text-lg">
                 Order from local stores. Pickup or delivery, tracked to your door.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Button size="lg" onClick={scrollToGrid} className="min-h-[44px]">
                   Start shopping <ChevronDown className="ml-1 h-4 w-4" aria-hidden="true" />
                 </Button>
-                {isWholesaler && <Badge className="bg-[#f3efe8] text-[#1c1a17] hover:bg-[#f3efe8]">Wholesale pricing active</Badge>}
+                {isWholesaler && <Badge className="bg-sidebar-foreground text-sidebar hover:bg-sidebar-foreground">Wholesale pricing active</Badge>}
               </div>
-              {/* Stat tiles — only numbers the catalog can honestly produce, plus the platform trust tile */}
-              <dl className="mt-8 flex flex-wrap gap-3">
-                {merchantsWithProducts.length > 0 && (
-                  <div className="rounded-lg bg-white/10 px-4 py-3 backdrop-blur-sm min-w-[120px]">
-                    <dt className="flex items-center gap-1.5 text-xs text-[#c9c2b4]"><ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />Stores open</dt>
-                    <dd className="font-display text-2xl tabular-nums">{merchantsWithProducts.length}</dd>
-                  </div>
-                )}
-                {productCount > 0 && (
-                  <div className="rounded-lg bg-white/10 px-4 py-3 backdrop-blur-sm min-w-[120px]">
-                    <dt className="flex items-center gap-1.5 text-xs text-[#c9c2b4]"><Plus className="h-3.5 w-3.5" aria-hidden="true" />Items live</dt>
-                    <dd className="font-display text-2xl tabular-nums">{productCount}</dd>
-                  </div>
-                )}
-                <div className="rounded-lg bg-white/10 px-4 py-3 backdrop-blur-sm min-w-[120px]">
-                  <dt className="flex items-center gap-1.5 text-xs text-[#c9c2b4]"><ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />Tracked delivery</dt>
-                  <dd className="text-sm font-medium">Door to door</dd>
-                </div>
-              </dl>
+              {/* Trust line, not stat tiles: counts of a young catalogue undersell it. */}
+              <p className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-sidebar-foreground/80">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />Tracked delivery, door to door
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <ShoppingBag className="h-4 w-4" aria-hidden="true" />From stores near you
+                </span>
+              </p>
               {!loading && <FirstRunHint audience="storefront" />}
             </div>
             {/* Divider */}
-            <div aria-hidden="true" className="hidden md:block h-48 w-px bg-white/15" />
+            <div aria-hidden="true" className="hidden md:block h-48 w-px bg-sidebar-border" />
             {/* Right panel — the wholesale door (Depop's second photo panel) */}
             <div className="md:pl-10">
-              <p className="text-xs uppercase tracking-[0.2em] text-[#c9c2b4]">Buying for a business?</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-sidebar-foreground/60">Buying for a business?</p>
               <p className="mt-2 font-display text-3xl md:text-4xl leading-tight">Wholesale,<br />at real prices.</p>
               <Button
                 asChild
                 size="lg"
                 variant="outline"
-                className="mt-5 min-h-[44px] border-[#f3efe8] bg-[#f3efe8] text-[#1c1a17] hover:bg-[#f3efe8]/90 hover:text-[#1c1a17]"
+                className="mt-5 min-h-[44px] border-sidebar-foreground bg-sidebar-foreground text-sidebar hover:bg-sidebar-foreground/90 hover:text-sidebar"
               >
                 <Link to="/wholesale">See wholesale prices</Link>
               </Button>
@@ -481,12 +469,13 @@ export default function ShopPage() {
                   Clear filters
                 </Button>
               )}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {visible.map((p, i) => {
-                  const q = quote(p);
-                  return (
-                    <Reveal key={p.id} delay={Math.min(i, 11) * 0.04}>
+              <Reveal>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {visible.map((p) => {
+                    const q = quote(p);
+                    return (
                       <ProductCard
+                        key={p.id}
                         product={p}
                         merchantName={p.merchants?.name}
                         imageUrl={imageUrls[p.id] ?? null}
@@ -494,10 +483,10 @@ export default function ShopPage() {
                         canBuy={canBuy(p)}
                         onAdd={() => handleAdd(p)}
                       />
-                    </Reveal>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              </Reveal>
               {totalPages > 1 && (
                 <nav aria-label="Product pages" className="flex items-center justify-center gap-2 pt-2">
                   <Button variant="outline" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} aria-label="Previous page">

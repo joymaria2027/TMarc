@@ -496,7 +496,9 @@ export default function WalletPage() {
 
         if (!useFolders) {
           return (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            // One column: each card carries a multi-column table, which a
+            // 2/3-up grid would clip behind a horizontal scrollbar.
+            <div className="grid gap-4">
               {Array.from(groups.entries()).map(([k, ws]) => (
                 <WalletBalanceCard
                   key={k}

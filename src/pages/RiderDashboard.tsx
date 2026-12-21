@@ -12,7 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
-import { Play, Square, Navigation, Clock, MapPin, Truck, CheckCircle2, DollarSign, Ruler, Eye, X } from 'lucide-react';
+import { Play, Square, Navigation, Clock, MapPin, Truck, CheckCircle2, Ruler, Eye, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import WalletWidget from '@/components/WalletWidget';
@@ -94,6 +94,7 @@ export default function RiderDashboard() {
   const { user } = useAuth();
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [unassigned, setUnassigned] = useState<Delivery[]>([]);
+  const [unassignedError, setUnassignedError] = useState<string | null>(null);
   const [offered, setOffered] = useState<Delivery[]>([]);
   const [revShares, setRevShares] = useState<Record<string, RevShare>>({});
   const [activeDelivery, setActiveDelivery] = useState<Delivery | null>(null);
@@ -163,7 +164,14 @@ export default function RiderDashboard() {
         .eq('rider_id', effectiveRid);
       rejectedIds = ((rejs as any[]) || []).map(r => r.delivery_id);
     }
-    const { data: rpcData } = await rpcGetUnassignedDeliveriesForRider();
+    const { data: rpcData, error: rpcError } = await rpcGetUnassignedDeliveriesForRider();
+    if (rpcError) {
+      // Never render "no offers" for a failed fetch: that hides real work.
+      setUnassignedError(rpcError.message || 'The offers service did not answer.');
+      setUnassigned([]);
+      return;
+    }
+    setUnassignedError(null);
     let rows = [...(rpcData ?? [])] as Delivery[];
     if (rejectedIds.length > 0) {
       const rej = new Set(rejectedIds);
@@ -830,7 +838,7 @@ export default function RiderDashboard() {
                   <div className="text-sm text-muted-foreground space-y-1">
                     <p className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{d.pickup_address} <span aria-hidden="true">→</span> <MapPin className="h-3.5 w-3.5" aria-hidden="true" />{d.dropoff_address}</p>
                     {d.actual_distance_km && <p className="flex items-center gap-1"><Ruler className="h-3.5 w-3.5" aria-hidden="true" />{d.actual_distance_km} km</p>}
-                    {d.estimated_tariff && <p className="flex items-center gap-1"><DollarSign className="h-3.5 w-3.5" aria-hidden="true" />D{Number(d.estimated_tariff).toLocaleString()}</p>}
+                    {d.estimated_tariff && <p className="tabular-nums">{formatMoney(Number(d.estimated_tariff))}</p>}
                   </div>
                   {!d.receipt_attached && user && (
                     <div className="mt-3">
@@ -896,7 +904,27 @@ export default function RiderDashboard() {
         </div>
       )}
 
-      {offered.length === 0 && (
+      {unassignedError && (
+        <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm">
+          <p className="font-medium text-destructive">Offers could not load.</p>
+          <p className="mt-1 text-muted-foreground">
+            Unassigned deliveries may still be waiting on the Deliveries queue.
+          </p>
+          <p className="mt-1 font-mono text-xs break-all text-muted-foreground/80">
+            {unassignedError}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="outline" onClick={() => loadUnassigned()}>
+              Retry
+            </Button>
+            <Button size="sm" variant="ghost" asChild>
+              <a href="/deliveries">View Deliveries</a>
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {offered.length === 0 && !unassignedError && (
         <div className="text-center py-4 text-muted-foreground border border-dashed rounded-lg">
           <EmptyState {...dashboardEmptyStates.rider.offers} />
           <FirstRunHint audience="rider" />

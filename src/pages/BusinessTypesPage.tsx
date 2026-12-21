@@ -154,7 +154,7 @@ export default function BusinessTypesPage() {
                   <Badge className="text-xs" variant={t.is_active ? 'default' : 'secondary'}>{t.is_active ? 'Active' : 'Inactive'}</Badge>
                 </TableCell>
                 <TableCell>
-                  <div className="flex gap-2 flex-wrap justify-end">
+                  <div className="flex gap-2 justify-end whitespace-nowrap">
                     <Button size="sm" variant="outline" aria-label={`Edit ${t.name}`} onClick={() => openEdit(t)}><Edit2 className="h-3 w-3 mr-1" aria-hidden="true" />Edit</Button>
                     <Button size="sm" variant="outline" aria-label={`${t.is_active ? 'Deactivate' : 'Activate'} ${t.name}`} onClick={() => toggleActive(t)}>{t.is_active ? 'Deactivate' : 'Activate'}</Button>
                     <Button size="sm" variant="ghost" aria-label={`Delete ${t.name}`} onClick={() => setDeleteTarget(t)}><Trash2 className="h-3 w-3" aria-hidden="true" /></Button>

@@ -3,11 +3,12 @@ import type { ReactNode } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, DollarSign, MapPin, Play, Square } from 'lucide-react';
+import { CheckCircle2, MapPin, Play, Square } from 'lucide-react';
 import PaymentMethodSelect from '@/components/PaymentMethodSelect';
 import ReceiptUpload from '@/components/ReceiptUpload';
 import CompletionCodeDialog from '@/components/rider/CompletionCodeDialog';
 import { canMarkCompleted } from '@/pages/riderDashboard.helpers';
+import { formatMoney } from '@/lib/finance';
 
 export interface QueueDelivery {
   id: string;
@@ -51,7 +52,7 @@ export default function QueueCard({
   onReceiptUploaded,
 }: QueueCardProps) {
   // Anti-abuse: Mark Completed pays out via settlement, so it stays locked
-  // until the rider attaches a delivery receipt as proof of the run. On top of
+  // until the rider attaches a delivery receipt as proof of the delivery. On top of
   // that sits the customer handover-code gate: clicking opens the code dialog
   // and only a server-verified code lets the completion update through.
   const markAllowed = canMarkCompleted(d);
@@ -66,7 +67,7 @@ export default function QueueCard({
         <div className="text-sm text-muted-foreground space-y-1">
           <p className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{d.pickup_address}</p>
           <p className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{d.dropoff_address}</p>
-          {d.estimated_tariff && <p className="flex items-center gap-1 tabular-nums"><DollarSign className="h-3.5 w-3.5" aria-hidden="true" />D{Number(d.estimated_tariff).toFixed(2)}</p>}
+          {d.estimated_tariff && <p className="tabular-nums">{formatMoney(d.estimated_tariff)}</p>}
         </div>
         <div className="flex flex-wrap gap-2 mt-3">
           {d.status === 'dispatched' && (
@@ -98,7 +99,7 @@ export default function QueueCard({
           )}
           {d.status === 'accepted' && !markAllowed && (
             <p className="w-full text-xs text-muted-foreground" role="note">
-              Attach a receipt first — proof is required to mark this run completed.
+              Attach a receipt first — proof is required to mark this delivery completed.
             </p>
           )}
           {d.status === 'accepted' && !d.receipt_attached && userId && (

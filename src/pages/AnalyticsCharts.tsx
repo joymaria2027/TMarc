@@ -74,10 +74,11 @@ export default function AnalyticsCharts(props: {
             <div role="img" aria-label={`Pie chart of delivery status: ${statusData.map(s => `${s.name} ${s.value}`).join(', ')}`}>
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
-                  <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                  <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80}>
                     {statusData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
                   </Pie>
                   <Tooltip />
+                  <Legend />
                 </PieChart>
               </ResponsiveContainer>
               <SrTable caption="Delivery status" head={['Status', 'Count']} rows={statusData.map(s => [s.name, s.value])} />
@@ -93,10 +94,11 @@ export default function AnalyticsCharts(props: {
             <div role="img" aria-label={`Pie chart of payment method counts: ${paymentData.map(p => `${p.name} ${p.value}`).join(', ')}`}>
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
-                  <Pie data={paymentData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                  <Pie data={paymentData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80}>
                     {paymentData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
                   </Pie>
                   <Tooltip />
+                  <Legend />
                 </PieChart>
               </ResponsiveContainer>
               <SrTable caption="Payment method counts" head={['Method', 'Count']} rows={paymentData.map(p => [p.name, p.value])} />

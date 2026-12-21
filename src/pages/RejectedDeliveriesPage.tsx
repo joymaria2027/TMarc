@@ -332,7 +332,7 @@ export default function RejectedDeliveriesPage() {
         </div>
         <div className="relative">
           <Label htmlFor="rejected-search" className="sr-only">Search rejected deliveries</Label>
-          <Input id="rejected-search" placeholder="Search merchant, customer, address…" value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs" />
+          <Input id="rejected-search" placeholder="Search merchant, customer, address" value={search} onChange={(e) => setSearch(e.target.value)} className="w-full sm:max-w-sm" />
         </div>
       </div>
 

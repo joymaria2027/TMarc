@@ -166,16 +166,20 @@ export default function AdminDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={dailyData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="day" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar dataKey="deliveries" fill={CHART_COLORS[0]} radius={[4, 4, 0, 0]} name="Total" />
-                <Bar dataKey="completed" fill={CHART_COLORS[1]} radius={[4, 4, 0, 0]} name="Completed" />
-              </BarChart>
-            </ResponsiveContainer>
+            {dailyData.some((d: any) => Number(d.deliveries) > 0 || Number(d.completed) > 0) ? (
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={dailyData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="day" tick={{ fontSize: 12 }} />
+                  <YAxis tick={{ fontSize: 12 }} />
+                  <Tooltip />
+                  <Bar dataKey="deliveries" fill={CHART_COLORS[0]} radius={[4, 4, 0, 0]} name="Total" />
+                  <Bar dataKey="completed" fill={CHART_COLORS[1]} radius={[4, 4, 0, 0]} name="Completed" />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <ChartEmpty />
+            )}
           </CardContent>
         </Card>
 
@@ -186,15 +190,19 @@ export default function AdminDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={220}>
-              <LineChart data={dailyData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="day" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(v: number) => [formatMoney(v), 'Revenue']} />
-                <Line type="monotone" dataKey="revenue" stroke={CHART_COLORS[1]} strokeWidth={2} dot={{ r: 4 }} />
-              </LineChart>
-            </ResponsiveContainer>
+            {dailyData.some((d: any) => Number(d.revenue) > 0) ? (
+              <ResponsiveContainer width="100%" height={220}>
+                <LineChart data={dailyData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="day" tick={{ fontSize: 12 }} />
+                  <YAxis tick={{ fontSize: 12 }} />
+                  <Tooltip formatter={(v: number) => [formatMoney(v), 'Revenue']} />
+                  <Line type="monotone" dataKey="revenue" stroke={CHART_COLORS[1]} strokeWidth={2} dot={{ r: 4 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <ChartEmpty />
+            )}
           </CardContent>
         </Card>
       </div>
@@ -291,6 +299,16 @@ export default function AdminDashboard() {
       </Card>
       {/* Wallet Summary */}
       <WalletWidget />
+    </div>
+  );
+}
+
+/** Honest empty plot: empty axes read as a broken chart, not as "no data". */
+function ChartEmpty() {
+  return (
+    <div className="flex h-56 flex-col items-center justify-center gap-1 rounded-md border border-dashed text-center">
+      <p className="text-sm font-medium">No activity in the last 7 days</p>
+      <p className="text-xs text-muted-foreground">New deliveries and revenue will appear here.</p>
     </div>
   );
 }

@@ -108,7 +108,10 @@ export default function FraudPage() {
     runAudit();
   };
 
-  const checks = report?.checks ?? [];
+  // The RPC returns each check wrapped in a jsonb column
+  // ({ jsonb_build_object: { key, count, ... } }); unwrap it, tolerating a
+  // future server-side fix that returns the object directly.
+  const checks = (report?.checks ?? []).map((c: any) => c?.jsonb_build_object ?? c) as Check[];
   const ack = report?.acknowledged ?? {};
   const counts = checks.reduce((acc, c) => {
     if (!c || !c.count) return acc;
@@ -170,11 +173,11 @@ export default function FraudPage() {
               <Button size="sm" className="mt-3" onClick={runAudit}>Run your first audit</Button>
             </div>
           )}
-          {checks.map(c => {
+          {checks.map((c, i) => {
             if (!c) return null;
             const ackIds = new Set(ack[c.key] || []);
             const openSample = (c.sample || []).filter(r => !ackIds.has(entityIdOf(c.key, r)));
-            const openCount = Math.max(0, c.count - ackIds.size);
+            const openCount = Math.max(0, (c.count ?? 0) - ackIds.size);
             // RPC/DB severities are not constrained to the three known keys —
             // fall back instead of white-screening on M.Icon of undefined.
             const M = sevMeta[c.severity] ?? sevMeta.info;
@@ -190,7 +193,7 @@ export default function FraudPage() {
               );
             }
             return (
-              <Collapsible key={c.key}>
+              <Collapsible key={c.key ?? `check-${i}`}>
                 <div className="flex items-center justify-between py-2 border-b">
                   <div className="flex items-center gap-2 text-sm">
                     <M.Icon className="h-4 w-4" aria-hidden="true" />

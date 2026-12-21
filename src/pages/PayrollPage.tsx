@@ -39,6 +39,8 @@ interface Run {
   computed_amount: number; status: string; created_at: string;
 }
 
+const payerTypeLabel = (v: string) => v.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+
 export default function PayrollPage() {
   const { user, hasRole } = useAuth();
   const isAdmin = hasRole('admin');
@@ -188,7 +190,7 @@ export default function PayrollPage() {
   const handleAssignmentExportCsv = () => {
     const columns = [
       { key: 'payee_user_id', header: 'Payee', format: (v: string) => profileName(v) },
-      { key: 'payer_type', header: 'Payer' },
+      { key: 'payer_type', header: 'Payer', format: payerTypeLabel },
       { key: 'payer_merchant_id', header: 'Merchant', format: (v: string | null) => v ? merchantName(v) : '—' },
       { key: 'basis', header: 'Basis', format: (v: string) => v === 'fixed' ? 'Fixed' : '% of payer wallet income' },
       { key: 'fixed_amount', header: 'Fixed Amount', format: (v: number | null) => v !== null ? formatMoney(v) : '—' },
@@ -485,7 +487,7 @@ export default function PayrollPage() {
                         {a.notes && <span className="block text-xs text-muted-foreground">{a.notes}</span>}
                       </TableCell>
                       <TableCell>
-                        <span className="font-medium">{a.payer_type}</span>
+                        <span className="font-medium">{payerTypeLabel(a.payer_type)}</span>
                         {a.payer_type === 'merchant' && <span className="block text-xs text-muted-foreground">{merchantName(a.payer_merchant_id)}</span>}
                       </TableCell>
                       <TableCell>{a.basis === 'fixed' ? 'Fixed' : '% of payer wallet income'}</TableCell>

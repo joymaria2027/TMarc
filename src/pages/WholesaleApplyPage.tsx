@@ -58,18 +58,59 @@ export default function WholesaleApplyPage() {
   if (!user) {
     return (
       <StorefrontLayout>
-        <Card className="max-w-lg mx-auto">
-          <CardHeader><CardTitle>Become a wholesale buyer</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Create an account or sign in to apply for wholesale pricing.
-            </p>
-            <div className="flex gap-2 flex-wrap">
-              <Button asChild><Link to="/auth?as=wholesaler&tab=signup&next=/wholesale">Create account</Link></Button>
-              <Button variant="outline" asChild><Link to="/auth?as=wholesaler&tab=signin&next=/wholesale">Sign in</Link></Button>
+        <div className="mx-auto max-w-5xl">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-16">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                Wholesale
+              </p>
+              <h1 className="mt-3 max-w-xl font-display text-4xl leading-[1.05] tracking-tight md:text-5xl">
+                Become a wholesale buyer
+              </h1>
+              <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">
+                Buy in bulk from local Merchants at wholesale prices. Minimum quantities are
+                shown on every product before you add it.
+              </p>
+              <ol className="mt-8 border-t">
+                {[
+                  ["01", "Wholesale prices", "Every approved product shows its bulk price across the shop."],
+                  ["02", "Minimum quantities", "Each product says how many you need, before you commit."],
+                  ["03", "One application", "A person reviews it. Approved prices appear on your next visit."],
+                ].map(([n, title, body]) => (
+                  <li key={n} className="flex gap-4 border-b py-4">
+                    <span className="font-mono text-xs tabular-nums text-muted-foreground">{n}</span>
+                    <div className="min-w-0">
+                      <p className="font-medium">{title}</p>
+                      <p className="mt-0.5 text-sm text-muted-foreground">{body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
-          </CardContent>
-        </Card>
+
+            <aside aria-label="Get wholesale access">
+              <div className="border bg-card p-6">
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                  Get access
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  Create an account or sign in to apply for wholesale pricing.
+                </p>
+                <div className="mt-5 grid gap-2">
+                  <Button asChild className="min-h-11">
+                    <Link to="/auth?as=wholesaler&tab=signup&next=/wholesale">Create account</Link>
+                  </Button>
+                  <Button variant="outline" asChild className="min-h-11">
+                    <Link to="/auth?as=wholesaler&tab=signin&next=/wholesale">Sign in</Link>
+                  </Button>
+                </div>
+                <p className="mt-5 border-t pt-4 font-mono text-[11px] leading-relaxed text-muted-foreground">
+                  Already approved? Sign in and prices appear automatically.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
       </StorefrontLayout>
     );
   }

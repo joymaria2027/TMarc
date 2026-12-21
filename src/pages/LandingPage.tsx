@@ -19,7 +19,7 @@ export default function LandingPage() {
   usePrefersDark();
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2"
@@ -187,23 +187,23 @@ export default function LandingPage() {
 
         {/* Doors: Icebug's finder pattern — visitors segment themselves */}
         <section className="border-b bg-background">
-          <Reveal className="container mx-auto grid gap-10 px-4 py-20 md:grid-cols-2 md:gap-8 md:py-24">
-            <DoorTile
-              kicker="You run deliveries"
-              statement="Take your operation from WhatsApp threads to one live map."
-              cta="Start free"
-              href="/auth?tab=signup"
-              primary
-            />
-            <DoorTile
-              kicker="You need something moved"
-              statement="Order from local stores and follow the rider to your door."
-              cta="Order a delivery"
-              href="/shop"
-            />
-          </Reveal>
-          <div className="container mx-auto mt-8">
-            <p className="text-sm text-muted-foreground">
+          <div className="container mx-auto px-4 pb-10 pt-20 md:pb-12 md:pt-24">
+            <Reveal className="grid gap-10 md:grid-cols-2 md:gap-8">
+              <DoorTile
+                kicker="You run deliveries"
+                statement="Take your operation from WhatsApp threads to one live map."
+                cta="Start free"
+                href="/auth?tab=signup"
+                primary
+              />
+              <DoorTile
+                kicker="You need something moved"
+                statement="Order from local stores and follow the rider to your door."
+                cta="Order a delivery"
+                href="/shop"
+              />
+            </Reveal>
+            <p className="mt-10 text-sm text-muted-foreground">
               Sell instead?{" "}
               <Link to="/sell" className="text-foreground underline underline-offset-4 hover:no-underline">Turn your kitchen into orders</Link>
             </p>

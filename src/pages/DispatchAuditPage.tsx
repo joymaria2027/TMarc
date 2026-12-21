@@ -221,13 +221,13 @@ export default function DispatchAuditPage() {
                 className="flex w-full items-center justify-between gap-2 p-0 h-auto min-h-[44px] text-left"
                 aria-expanded={isOpen}
                 aria-controls={panelId}
-                aria-label={`${isOpen ? 'Collapse' : 'Expand'} audit trail for order ${ref}, ${events.length} events`}
+                aria-label={`${isOpen ? 'Collapse' : 'Expand'} audit trail for order ${ref}, ${events.length} ${events.length === 1 ? 'event' : 'events'}`}
                 onClick={() => setOpen(o => ({ ...o, [key]: !isOpen }))}
               >
                 <CardTitle className="text-base flex items-center gap-2">
                   {isOpen ? <ChevronDown className="h-4 w-4" aria-hidden="true" /> : <ChevronRight className="h-4 w-4" aria-hidden="true" />}
                   {ref}
-                  <Badge variant="secondary" className="tabular-nums">{events.length} events</Badge>
+                  <Badge variant="secondary" className="tabular-nums">{events.length} {events.length === 1 ? 'event' : 'events'}</Badge>
                 </CardTitle>
                 <span className="text-xs text-muted-foreground">
                   <time dateTime={events[0].created_at}>{new Date(events[0].created_at).toLocaleString()}</time>

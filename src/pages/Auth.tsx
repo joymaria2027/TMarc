@@ -40,7 +40,7 @@ export default function Auth({ resetMode = false }: { resetMode?: boolean }) {
 
   if (loading)
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-dvh items-center justify-center">
         <div role="status" aria-label="Loading sign-in page" className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>
     );
@@ -153,7 +153,7 @@ export default function Auth({ resetMode = false }: { resetMode?: boolean }) {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-[1.1fr_1fr]">
+    <div className="min-h-dvh grid lg:grid-cols-[1.1fr_1fr]">
       {/* Landing panel — introduces the product and routes each visitor type.
           Marked as a region so it is navigable for screen-reader users. */}
       <aside role="region" aria-label="About DeliveryAce" className="relative hidden lg:flex flex-col justify-between bg-sidebar text-sidebar-foreground p-12 overflow-hidden">

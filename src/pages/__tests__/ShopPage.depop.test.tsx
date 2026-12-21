@@ -3,7 +3,7 @@ import { render, screen, within, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 // Revision 7: the shop page borrows Depop's storefront grammar — full-bleed
-// hero with honest stat tiles, category tiles that filter, price-cap tiles,
+// hero with a trust line (not catalogue counts), category tiles that filter, price-cap tiles,
 // and a "just added" fresh rail — while keeping every existing behavior
 // (filters, sort, pagination, cart, wholesale quotes). Contract tests lock
 // the new surface; regression guards in finance-remediation.test.ts lock
@@ -86,16 +86,18 @@ beforeEach(() => {
 });
 
 describe('Shop page Depop translation', () => {
-  it('opens with a hero: headline, context line, CTA, and honest stat tiles', async () => {
+  it('opens with a hero: headline, context line, CTA, and a trust line instead of catalogue counts', async () => {
     renderShop();
     const hero = await screen.findByRole('region', { name: /shop highlights/i });
     expect(within(hero).getByRole('heading', { level: 1 })).toHaveTextContent(/order from stores near you/i);
     expect(within(hero).getByText(/order from local stores\./i)).toBeInTheDocument();
     expect(within(hero).getByRole('button', { name: /start shopping/i })).toBeInTheDocument();
-    // Stats derive from real data: 2 open stores, 4 items live.
+    // A young catalogue's raw counts undersell it: the hero leads with trust, not "2 stores / 4 items".
     const heroText = hero.textContent ?? '';
-    expect(heroText).toMatch(/stores open\s*2/i);
-    expect(heroText).toMatch(/items live\s*4/i);
+    expect(heroText).toMatch(/tracked delivery, door to door/i);
+    expect(heroText).toMatch(/from stores near you/i);
+    expect(heroText).not.toMatch(/stores open\s*\d/i);
+    expect(heroText).not.toMatch(/items live\s*\d/i);
   });
 
   it('category tiles filter the grid', async () => {
@@ -191,7 +193,7 @@ describe('Shop page Depop translation', () => {
     expect(thumbs[0]).toHaveAttribute('src', 'https://img.test/a.jpg');
   });
 
-  it('hero carries a third trust tile alongside the honest stats', async () => {
+  it('hero trust line names tracked delivery to the door', async () => {
     renderShop();
     const hero = await screen.findByRole('region', { name: /shop highlights/i });
     const text = hero.textContent ?? '';

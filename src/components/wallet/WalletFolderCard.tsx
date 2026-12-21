@@ -45,6 +45,18 @@ interface WalletFolderCardProps {
   onSearchChange: (bucketId: string, value: string) => void;
 }
 
+const PARTY_TYPE_LABELS: Record<string, string> = {
+  rider: 'Rider',
+  merchant: 'Merchant',
+  platform: 'Platform',
+  ucs_rides: 'UCS Rides',
+  payroll: 'Payroll',
+};
+
+function partyTypeLabel(type: string) {
+  return PARTY_TYPE_LABELS[type] ?? type.replace(/_/g, ' ');
+}
+
 function matchesEntry(
   ws: WalletRow[],
   q: string,
@@ -124,7 +136,7 @@ export function WalletBalancesTable({
             return (
               <TableRow key={w.id}>
                 <TableCell className="font-medium whitespace-nowrap">{label}</TableCell>
-                <TableCell className="capitalize text-muted-foreground">{w.party_type}</TableCell>
+                <TableCell className="text-muted-foreground">{partyTypeLabel(w.party_type)}</TableCell>
                 <TableCell className="text-right font-semibold tabular-nums text-primary">{formatMoney(w.balance)}</TableCell>
                 <TableCell className="text-right tabular-nums text-success">{formatMoney(income)}</TableCell>
                 <TableCell className="text-right tabular-nums text-destructive">{formatMoney(withdrawn)}</TableCell>

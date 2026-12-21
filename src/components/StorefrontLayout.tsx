@@ -34,7 +34,7 @@ export default function StorefrontLayout({ children }: { children: ReactNode }) 
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex min-h-dvh flex-col bg-background">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2"
@@ -132,7 +132,7 @@ export default function StorefrontLayout({ children }: { children: ReactNode }) 
       <main
         id="main-content"
         tabIndex={-1}
-        className="container mx-auto px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"
+        className="container mx-auto w-full flex-1 px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"
       >
         {children}
       </main>
