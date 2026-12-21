@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Rejects staged files that are too large to work with (over 5,000 tokens).
+# Enable once per clone: git config core.hooksPath .githooks
+# (npm install also does this via the prepare script).
+set -euo pipefail
+
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+exec bash "$script_dir/../scripts/check-file-size.sh" "$@"
