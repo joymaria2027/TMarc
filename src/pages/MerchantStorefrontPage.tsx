@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { getProductImageUrl, getProductPublicUrl } from "@/lib/productImage";
 import { useCart } from "@/lib/cart";
 import { useWholesale } from "@/lib/wholesale";
+import { readAffiliateAttribution, sellingPrice } from "@/lib/affiliate";
 import { toast } from "sonner";
 import { MapPin } from "lucide-react";
 
@@ -20,6 +21,7 @@ interface Product {
   id: string; merchant_id: string; name: string; description: string | null;
   price: number; quantity: number; track_inventory: boolean; available_today: boolean;
   image_path: string | null; category_id: string | null;
+  discount_type?: string | null; discount_value?: number | null;
 }
 interface Category { id: string; name: string; sort_order: number | null }
 
@@ -39,7 +41,7 @@ export default function MerchantStorefrontPage() {
       const [m, p, c] = await Promise.all([
         (supabase.from("merchants").select("id,name,address,phone,business_types(name)") as any).eq("id", merchantId).eq("is_active", true).eq("approval_status", "approved").maybeSingle(),
         supabase.from("products")
-          .select("id,merchant_id,name,description,price,quantity,track_inventory,available_today,image_path,category_id")
+          .select("id,merchant_id,name,description,price,quantity,track_inventory,available_today,image_path,category_id,discount_type,discount_value")
           .eq("merchant_id", merchantId).eq("approval_status", "approved").eq("is_active", true)
           .order("name"),
         supabase.from("product_categories").select("id,name,sort_order").eq("merchant_id", merchantId).order("sort_order"),
@@ -127,8 +129,8 @@ export default function MerchantStorefrontPage() {
                         {p.description && <p className="text-xs text-muted-foreground line-clamp-2 min-h-[2rem]">{p.description}</p>}
                         <div className="flex items-center justify-between gap-2 pt-2 mt-auto">
                           <span className="font-display text-lg flex items-baseline gap-2 tabular-nums">
-                            {formatMoney(quote(p).price)}
-                            {quote(p).isWholesale && (
+                            {formatMoney(quote(p).isWholesale ? quote(p).price : sellingPrice(p))}
+                            {(quote(p).isWholesale || sellingPrice(p) < Number(p.price)) && (
                               <span className="text-xs text-muted-foreground line-through tabular-nums">{formatMoney(Number(p.price))}</span>
                             )}
                           </span>
@@ -139,7 +141,19 @@ export default function MerchantStorefrontPage() {
                             : null}
                         </div>
                         <Button size="sm" className="w-full" disabled={!canBuy(p)}
-                          onClick={() => { add({ product_id: p.id, merchant_id: p.merchant_id, merchant_name: merchant.name, name: p.name, price: quote(p).price, quantity: quote(p).isWholesale ? quote(p).minQty : 1, image_path: p.image_path }); toast.success("Added to cart"); }}>
+                          onClick={() => {
+                            const q = quote(p);
+                            const affiliateId = readAffiliateAttribution(p.id);
+                            add({
+                              product_id: p.id, merchant_id: p.merchant_id, merchant_name: merchant.name, name: p.name,
+                              price: q.isWholesale ? q.price : sellingPrice(p),
+                              quantity: q.isWholesale ? q.minQty : 1,
+                              image_path: p.image_path,
+                              ...(affiliateId ? { affiliate_id: affiliateId } : {}),
+                              ...(!q.isWholesale ? { list_price: Number(p.price) } : {}),
+                            });
+                            toast.success("Added to cart");
+                          }}>
                           Add to cart
                         </Button>
                       </CardContent>

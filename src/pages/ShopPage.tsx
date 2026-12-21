@@ -14,6 +14,7 @@ import { getProductImageUrl, getProductPublicUrl } from "@/lib/productImage";
 import { paginate } from "@/lib/pagination";
 import { useCart } from "@/lib/cart";
 import { useWholesale } from "@/lib/wholesale";
+import { readAffiliateAttribution, sellingPrice } from "@/lib/affiliate";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -25,6 +26,7 @@ interface Product {
   id: string; merchant_id: string; name: string; description: string | null;
   price: number; quantity: number; track_inventory: boolean; available_today: boolean;
   image_path: string | null; image_paths?: string[] | null; category_id: string | null; created_at: string;
+  discount_type?: string | null; discount_value?: number | null;
   merchants?: { id: string; name: string; business_type_id: string | null };
 }
 interface Merchant { id: string; name: string; business_type_id: string | null; address: string | null }
@@ -76,7 +78,7 @@ export default function ShopPage() {
     (async () => {
       const [p, m, bt, c] = await Promise.all([
         supabase.from("products")
-          .select("id,merchant_id,name,description,price,quantity,track_inventory,available_today,image_path,image_paths,category_id,created_at,merchants(id,name,business_type_id)")
+          .select("id,merchant_id,name,description,price,quantity,track_inventory,available_today,image_path,image_paths,category_id,created_at,discount_type,discount_value,merchants(id,name,business_type_id)")
           .eq("approval_status", "approved").eq("is_active", true)
           .order("created_at", { ascending: false }),
         (supabase.from("merchants").select("id,name,business_type_id,address") as any).eq("is_active", true).eq("approval_status", "approved"),
@@ -121,11 +123,11 @@ export default function ShopPage() {
       if (q && !(p.name.toLowerCase().includes(q) || p.merchants?.name?.toLowerCase().includes(q))) return false;
       if (btFilter !== "all" && p.merchants?.business_type_id !== btFilter) return false;
       if (catFilter !== "all" && p.category_id !== catFilter) return false;
-      if (maxPrice != null && Number(p.price) > maxPrice) return false;
+      if (maxPrice != null && sellingPrice(p) > maxPrice) return false;
       return true;
     });
-    if (sort === "price_asc") list = [...list].sort((a, b) => Number(a.price) - Number(b.price));
-    else if (sort === "price_desc") list = [...list].sort((a, b) => Number(b.price) - Number(a.price));
+    if (sort === "price_asc") list = [...list].sort((a, b) => sellingPrice(a) - sellingPrice(b));
+    else if (sort === "price_desc") list = [...list].sort((a, b) => sellingPrice(b) - sellingPrice(a));
     return list;
   }, [products, search, btFilter, catFilter, maxPrice, sort]);
 
@@ -187,7 +189,14 @@ export default function ShopPage() {
 
   const handleAdd = (p: Product) => {
     const q = quote(p);
-    add({ product_id: p.id, merchant_id: p.merchant_id, merchant_name: p.merchants?.name, name: p.name, price: q.price, quantity: q.isWholesale ? q.minQty : 1, image_path: p.image_path });
+    const unitPrice = q.isWholesale ? q.price : sellingPrice(p);
+    const affiliateId = readAffiliateAttribution(p.id);
+    add({
+      product_id: p.id, merchant_id: p.merchant_id, merchant_name: p.merchants?.name, name: p.name,
+      price: unitPrice, quantity: q.isWholesale ? q.minQty : 1, image_path: p.image_path,
+      ...(affiliateId ? { affiliate_id: affiliateId } : {}),
+      ...(!q.isWholesale ? { list_price: Number(p.price) } : {}),
+    });
     toast.success("Added to cart");
     setAnnouncement(`${p.name} added to cart`);
   };
@@ -481,7 +490,7 @@ export default function ShopPage() {
                         product={p}
                         merchantName={p.merchants?.name}
                         imageUrl={imageUrls[p.id] ?? null}
-                        quote={{ price: q.price, retailPrice: Number(p.price), isWholesale: q.isWholesale, minQty: q.minQty }}
+                        quote={{ price: q.isWholesale ? q.price : sellingPrice(p), retailPrice: Number(p.price), isWholesale: q.isWholesale, minQty: q.minQty }}
                         canBuy={canBuy(p)}
                         onAdd={() => handleAdd(p)}
                       />

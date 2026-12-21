@@ -70,6 +70,24 @@ _Avoid_: Settlement (when referring to statement matching), audit, balancing
 A recurring, scheduled compensation run for contracted or salaried personnel.
 _Avoid_: Settlement, commission, wage batch
 
+### Marketing & Earnings
+
+**Affiliate**:
+A person promoting a Merchant's products through a tracked link and earning a Commission on the resulting sales.
+_Avoid_: Referrer, partner, influencer, promoter
+
+**Affiliate link**:
+A product URL carrying an Affiliate's stable code (`?aff=`). The code identifies the Affiliate; it never carries a rate or amount.
+_Avoid_: Referral code, coupon, promo link
+
+**Commission**:
+The Affiliate's share of the post-discount line total, computed at payment time from the product's affiliate settings.
+_Avoid_: Referral fee, payout (a payout is a Withdrawal)
+
+**Discount**:
+A Merchant-set reduction on a product price. It lowers what the Customer pays and what the Merchant receives.
+_Avoid_: Coupon, promo code, markdown
+
 ## Relationships
 
 - A **Merchant** has zero or more **Sub-merchants**
@@ -84,6 +102,10 @@ _Avoid_: Settlement, commission, wage batch
 - A **Withdrawal** debits an approved amount from a **Wallet** to an external destination
 - **Reconciliation** verifies internal payments and **Withdrawals** against external statements
 - **Payroll** executes scheduled wage disbursements distinct from per-delivery **Settlement**
+- An **Affiliate** earns zero or more **Commissions**, one per attributed **Order** line
+- A **Commission** credits the **Affiliate**'s **Wallet** when the **Order** is paid
+- A **Discount** reduces an **Order** line's price; **Commission** is computed after it
+- An **Affiliate link** belongs to exactly one **Affiliate** and one product
 
 ## Example dialogue
 

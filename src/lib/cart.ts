@@ -12,6 +12,12 @@ export interface CartItem {
    *  price on the product page; cart/checkout minimum-quantity validation
    *  skips such lines. Absent for normal (wholesale-priced) lines. */
   pricingMode?: "retail";
+  /** Affiliate who referred this line (?aff= code resolved on the product page).
+   *  Attribution only — the commission rate is read server-side. */
+  affiliate_id?: string | null;
+  /** Pre-discount unit price, snapshotted so checkout can record the discount
+   *  the customer received. Absent for wholesale-priced lines. */
+  list_price?: number;
 }
 
 const KEY = "delivery-ace-cart-v1";

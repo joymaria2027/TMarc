@@ -48,6 +48,8 @@ import PrivacyPage from "@/pages/PrivacyPage";
 import WholesaleApplyPage from "@/pages/WholesaleApplyPage";
 import SellPage from "@/pages/SellPage";
 import WholesalersPage from "@/pages/WholesalersPage";
+import AffiliateDashboardPage from "@/pages/AffiliateDashboardPage";
+import AffiliatesPage from "@/pages/AffiliatesPage";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -111,6 +113,7 @@ const App = () => (
             <Route path="/shop/m/:merchantId" element={<MerchantStorefrontPage />} />
             <Route path="/shop/p/:productId" element={<ProductDetailPage />} />
             <Route path="/wholesale" element={<WholesaleApplyPage />} />
+            <Route path="/affiliate" element={<AffiliateDashboardPage />} />
             <Route path="/sell" element={<SellPage />} />
             <Route path="/cart" element={<CartPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
@@ -120,6 +123,7 @@ const App = () => (
             <Route path="/admin/dispatch-audit" element={<ProtectedRoute><DispatchAuditPage /></ProtectedRoute>} />
             <Route path="/admin/payment-backfill" element={<ProtectedRoute><PaymentBackfillPage /></ProtectedRoute>} />
             <Route path="/admin/wholesalers" element={<ProtectedRoute><WholesalersPage /></ProtectedRoute>} />
+            <Route path="/admin/affiliates" element={<ProtectedRoute><AffiliatesPage /></ProtectedRoute>} />
             <Route path="/admin/merchant-audit" element={<ProtectedRoute><MerchantAuditLogPage /></ProtectedRoute>} />
 
             <Route path="*" element={<NotFound />} />

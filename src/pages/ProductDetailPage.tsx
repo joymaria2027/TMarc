@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatMoney } from "@/lib/finance";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import StorefrontLayout from "@/components/StorefrontLayout";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { getProductPublicUrl } from "@/lib/productImage";
 import { useCart } from "@/lib/cart";
 import { useWholesale, type WholesaleQuote } from "@/lib/wholesale";
+import { discountAmount, readAffiliateAttribution, saveAffiliateAttribution, sellingPrice } from "@/lib/affiliate";
 import { toast } from "sonner";
 import { ChevronDown, ChevronLeft, ChevronRight, Package } from "lucide-react";
 
@@ -25,6 +26,7 @@ interface Product {
   id: string; merchant_id: string; name: string; description: string | null;
   price: number; quantity: number; track_inventory: boolean; available_today: boolean;
   image_path: string | null; image_paths?: string[] | null;
+  discount_type?: string | null; discount_value?: number | null;
   merchants?: { id: string; name: string; address: string | null } | null;
 }
 
@@ -59,6 +61,7 @@ function Spec({ id, title, children }: { id: string; title: string; children: Re
 
 export default function ProductDetailPage() {
   const { productId } = useParams<{ productId: string }>();
+  const [searchParams] = useSearchParams();
   const [product, setProduct] = useState<Product | null>(null);
   const [siblings, setSiblings] = useState<Sibling[]>([]);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
@@ -75,7 +78,7 @@ export default function ProductDetailPage() {
     let cancelled = false;
     (async () => {
       const { data } = await supabase.from("products")
-        .select("id,merchant_id,name,description,price,quantity,track_inventory,available_today,image_path,image_paths,merchants(id,name,address)")
+        .select("id,merchant_id,name,description,price,quantity,track_inventory,available_today,image_path,image_paths,discount_type,discount_value,merchants(id,name,address)")
         .eq("id", productId).eq("approval_status", "approved").eq("is_active", true)
         .maybeSingle();
       if (cancelled) return;
@@ -114,12 +117,28 @@ export default function ProductDetailPage() {
     setBuyRetail(false);
   }, [isWholesaler, productId]);
 
+  // ?aff=CODE on a product URL: resolve it once and keep the attribution for
+  // this product (30-day TTL) so checkout can forward the affiliate id.
+  const affCode = searchParams.get("aff");
+  useEffect(() => {
+    if (!affCode || !productId) return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase.rpc("resolve_affiliate_code", { _code: affCode });
+      if (!cancelled && data) saveAffiliateAttribution(productId, data);
+    })();
+    return () => { cancelled = true; };
+  }, [affCode, productId]);
+
   const q: WholesaleQuote = product ? quote(product) : { price: 0, retailPrice: 0, minQty: 1, isWholesale: false };
   const showVariant = q.isWholesale && isWholesaler;
   const buyWholesale = showVariant && !buyRetail;
   const minQty = buyWholesale ? q.minQty : 1;
   const effQty = Math.max(qty, minQty);
-  const unitPrice = buyWholesale && effQty >= q.minQty ? q.price : Number(product?.price ?? 0);
+  const retailPrice = product ? Number(product.price) : 0;
+  const retailUnitPrice = product ? sellingPrice(product) : 0;
+  const retailDiscount = product ? discountAmount(product) : 0;
+  const unitPrice = buyWholesale && effQty >= q.minQty ? q.price : retailUnitPrice;
 
   const siblingsWithImages = useMemo(
     () => siblings.map(s => ({ ...s, url: s.image_paths?.length ? getProductPublicUrl(s.image_paths[0]) : getProductPublicUrl(s.image_path) })),
@@ -153,12 +172,15 @@ export default function ProductDetailPage() {
   const canBuy = product.available_today && (!product.track_inventory || product.quantity > 0);
 
   const addToCart = () => {
+    const affiliateId = readAffiliateAttribution(product.id);
     add({
       product_id: product.id, merchant_id: product.merchant_id, merchant_name: product.merchants?.name,
       name: product.name, price: unitPrice, quantity: effQty, image_path: product.image_path,
       // Flag the line when a wholesale-eligible buyer deliberately chose the
       // standard price, so cart minimum validation leaves it alone.
       ...(showVariant && buyRetail ? { pricingMode: "retail" as const } : {}),
+      ...(affiliateId ? { affiliate_id: affiliateId } : {}),
+      ...(!buyWholesale ? { list_price: retailPrice } : {}),
     });
     toast.success("Added to cart");
     setAnnouncement(`${effQty} ${product.name} added to cart`);
@@ -279,7 +301,15 @@ export default function ProductDetailPage() {
                 <p id="pdp-wholesale-min" className="text-xs text-muted-foreground">Minimum {q.minQty} unit{q.minQty > 1 ? "s" : ""} for this price.</p>
               </div>
             ) : (
-              <p className="font-display text-3xl tabular-nums">{formatMoney(Number(product.price))}</p>
+              <div className="flex items-baseline gap-3 flex-wrap">
+                <p className="font-display text-3xl tabular-nums">{formatMoney(retailUnitPrice)}</p>
+                {retailDiscount > 0 && (
+                  <>
+                    <p className="text-base text-muted-foreground line-through tabular-nums">{formatMoney(retailPrice)}</p>
+                    <Badge variant="secondary">Save {formatMoney(retailDiscount)}</Badge>
+                  </>
+                )}
+              </div>
             )}
 
             <div>

@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   Truck, LayoutDashboard, Users, MapPin, BarChart3, Shield, Settings,
   LogOut, Menu, X, Receipt, Building2, AlertTriangle, PieChart, ShieldCheck, Upload, Navigation, Bell, Wallet, PackageX, Tag, Scale,
-  ShoppingBag, Package, CheckSquare, Webhook, ScrollText
+  ShoppingBag, Package, CheckSquare, Webhook, ScrollText, HandCoins
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -45,6 +45,7 @@ const navItems: NavItem[] = [
   { label: 'My Products', href: '/merchant/products', icon: <ShoppingBag className="h-4 w-4" />, roles: ['admin', 'company_manager'], group: 'Merchant', groupOrder: 3 },
   { label: 'Shop Orders', href: '/merchant/orders', icon: <Package className="h-4 w-4" />, roles: ['admin', 'company_manager'], group: 'Merchant', groupOrder: 3 },
   { label: 'Wholesalers', href: '/admin/wholesalers', icon: <Users className="h-4 w-4" />, roles: ['admin'], group: 'Merchant', groupOrder: 3 },
+  { label: 'Affiliates', href: '/admin/affiliates', icon: <HandCoins className="h-4 w-4" />, roles: ['admin'], group: 'Merchant', groupOrder: 3 },
   { label: 'Product Approvals', href: '/admin/product-approvals', icon: <CheckSquare className="h-4 w-4" />, roles: ['admin'], group: 'Merchant', groupOrder: 3 },
   // Admin & Developer
   { label: 'Webhook Events', href: '/admin/webhook-events', icon: <Webhook className="h-4 w-4" />, roles: ['admin', 'app_developer'], group: 'Admin & Developer', groupOrder: 4 },

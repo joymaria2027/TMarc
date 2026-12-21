@@ -71,7 +71,12 @@ export default function CartPage() {
                           <div className="flex flex-wrap items-center gap-3">
                             <div className="flex-1 min-w-0 basis-40">
                               <p className="font-medium truncate">{i.name}</p>
-                              <p className="text-xs text-muted-foreground tabular-nums">{formatMoney(i.price)} each</p>
+                              <p className="text-xs text-muted-foreground tabular-nums">
+                                {formatMoney(i.price)} each
+                                {i.list_price != null && i.list_price > i.price && (
+                                  <span className="line-through ml-1.5">{formatMoney(i.list_price)}</span>
+                                )}
+                              </p>
                             </div>
                             <Input type="number" min={1} value={i.quantity}
                               onChange={e => {

@@ -32,6 +32,8 @@ interface Product {
   id: string; merchant_id: string; name: string; description: string | null; price: number;
   quantity: number; track_inventory: boolean; available_today: boolean; is_active: boolean;
   image_path: string | null; image_paths?: string[] | null; approval_status: string; rejection_reason: string | null;
+  discount_type: string | null; discount_value: number;
+  affiliate_commission_type: string | null; affiliate_commission_value: number;
 }
 
 interface WholesaleRow { product_id: string; wholesale_price: number | null; min_quantity: number }
@@ -133,6 +135,10 @@ export default function MerchantProductsPage() {
         is_active: p.is_active ?? true,
         image_path: primaryPath,
         image_paths: finalPaths,
+        discount_type: p.discount_type ?? null,
+        discount_value: p.discount_value ?? 0,
+        affiliate_commission_type: p.affiliate_commission_type ?? null,
+        affiliate_commission_value: p.affiliate_commission_value ?? 0,
       };
       let productId = editing?.id ?? null;
       if (editing) {
@@ -230,6 +236,16 @@ export default function MerchantProductsPage() {
                       {p.approval_status}
                     </Badge>
                     {!p.is_active && <Badge className="text-xs" variant="outline">archived</Badge>}
+                    {p.discount_value > 0 && (
+                      <Badge className="text-xs" variant="secondary">
+                        −{p.discount_type === "percent" ? `${p.discount_value}%` : formatMoney(p.discount_value)}
+                      </Badge>
+                    )}
+                    {p.affiliate_commission_value > 0 && (
+                      <Badge className="text-xs" variant="outline">
+                        Affiliate {p.affiliate_commission_type === "percent" ? `${p.affiliate_commission_value}%` : formatMoney(p.affiliate_commission_value)}
+                      </Badge>
+                    )}
                   </div>
                 </div>
                 <span className="text-lg font-semibold tabular-nums">{formatMoney(Number(p.price))}</span>
@@ -293,6 +309,10 @@ function ProductDialog({ editing, isRestaurant, wholesale, onSave }: {
   const [description, setDescription] = useState(editing?.description || "");
   const [price, setPrice] = useState(editing?.price?.toString() || "");
   const [quantity, setQuantity] = useState(editing?.quantity?.toString() || "0");
+  const [discountType, setDiscountType] = useState(editing?.discount_type || "none");
+  const [discountValue, setDiscountValue] = useState(editing?.discount_value?.toString() || "0");
+  const [commissionType, setCommissionType] = useState(editing?.affiliate_commission_type || "none");
+  const [commissionValue, setCommissionValue] = useState(editing?.affiliate_commission_value?.toString() || "0");
   const [images, setImages] = useState<StagedImageItem[]>([]);
   const [activePreviewIdx, setActivePreviewIdx] = useState<number>(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -303,6 +323,10 @@ function ProductDialog({ editing, isRestaurant, wholesale, onSave }: {
   useEffect(() => {
     setName(editing?.name || ""); setDescription(editing?.description || "");
     setPrice(editing?.price?.toString() || ""); setQuantity(editing?.quantity?.toString() || "0");
+    setDiscountType(editing?.discount_type || "none");
+    setDiscountValue(editing?.discount_value?.toString() || "0");
+    setCommissionType(editing?.affiliate_commission_type || "none");
+    setCommissionValue(editing?.affiliate_commission_value?.toString() || "0");
     setWsPrice(wholesale?.wholesale_price?.toString() || "");
     setWsMin(wholesale?.min_quantity?.toString() || "1");
     setErrors({});
@@ -394,12 +418,28 @@ function ProductDialog({ editing, isRestaurant, wholesale, onSave }: {
 
   const submit = () => {
     const errs = validateProductForm({ name, price });
+    const priceNum = parseFloat(price) || 0;
+    const dVal = parseFloat(discountValue) || 0;
+    const cVal = parseFloat(commissionValue) || 0;
+    if (discountType !== "none") {
+      if (dVal <= 0) errs.discount = "Enter a discount greater than 0.";
+      else if (discountType === "percent" && dVal > 100) errs.discount = "Discount cannot exceed 100%.";
+      else if (discountType === "amount" && dVal > priceNum) errs.discount = "Discount cannot exceed the price.";
+    }
+    if (commissionType !== "none") {
+      if (cVal <= 0) errs.commission = "Enter a commission greater than 0.";
+      else if (commissionType === "percent" && cVal > 100) errs.commission = "Commission cannot exceed 100%.";
+    }
     setErrors(errs);
     if (Object.keys(errs).length) return;
     onSave({
-      name, description, price: parseFloat(price) || 0, quantity: parseInt(quantity) || 0,
+      name, description, price: priceNum, quantity: parseInt(quantity) || 0,
       image_path: images[0]?.path ?? null, available_today: editing?.available_today ?? true,
       is_active: editing?.is_active ?? true,
+      discount_type: discountType === "none" ? null : discountType,
+      discount_value: discountType === "none" ? 0 : dVal,
+      affiliate_commission_type: commissionType === "none" ? null : commissionType,
+      affiliate_commission_value: commissionType === "none" ? 0 : cVal,
     }, images, { price: wsPrice, minQty: wsMin });
   };
 
@@ -432,6 +472,56 @@ function ProductDialog({ editing, isRestaurant, wholesale, onSave }: {
             </div>
           )}
         </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-md border p-3">
+          <div className="col-span-1 sm:col-span-2">
+            <p className="text-xs font-medium text-muted-foreground">Customer discount (optional)</p>
+            <p className="text-[11px] text-muted-foreground">Lowers what the customer pays. You receive the discounted amount.</p>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="product-discount-type">Discount type</Label>
+            <Select value={discountType} onValueChange={setDiscountType}>
+              <SelectTrigger id="product-discount-type"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">No discount</SelectItem>
+                <SelectItem value="percent">Percent off</SelectItem>
+                <SelectItem value="amount">Amount off (D)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="product-discount-value">Discount {discountType === "percent" ? "(%)" : "(D)"}</Label>
+            <Input id="product-discount-value" type="number" min={0} step="0.01" disabled={discountType === "none"}
+              value={discountValue} onChange={e => setDiscountValue(e.target.value)}
+              aria-invalid={!!errors.discount} aria-describedby={errors.discount ? "product-discount-error" : undefined} />
+            {errors.discount && <p id="product-discount-error" className="text-xs text-destructive">{errors.discount}</p>}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-md border p-3">
+          <div className="col-span-1 sm:col-span-2">
+            <p className="text-xs font-medium text-muted-foreground">Affiliate commission (optional)</p>
+            <p className="text-[11px] text-muted-foreground">Paid to the affiliate from the discounted price after the customer pays.</p>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="product-commission-type">Commission type</Label>
+            <Select value={commissionType} onValueChange={setCommissionType}>
+              <SelectTrigger id="product-commission-type"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">No affiliate program</SelectItem>
+                <SelectItem value="percent">Percent of sale</SelectItem>
+                <SelectItem value="amount">Fixed amount per unit (D)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="product-commission-value">Commission {commissionType === "percent" ? "(%)" : "(D)"}</Label>
+            <Input id="product-commission-value" type="number" min={0} step="0.01" disabled={commissionType === "none"}
+              value={commissionValue} onChange={e => setCommissionValue(e.target.value)}
+              aria-invalid={!!errors.commission} aria-describedby={errors.commission ? "product-commission-error" : undefined} />
+            {errors.commission && <p id="product-commission-error" className="text-xs text-destructive">{errors.commission}</p>}
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-md border p-3">
           <div className="col-span-1 sm:col-span-2 text-xs font-medium text-muted-foreground">Wholesale (optional — shown only to approved wholesalers)</div>
           <div className="space-y-1.5">

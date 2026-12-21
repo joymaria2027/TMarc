@@ -38,6 +38,10 @@ export interface AdminProductEditDialogProps {
     rejection_reason?: string | null;
     image_path: string | null;
     image_paths?: string[] | null;
+    discount_type?: string | null;
+    discount_value?: number;
+    affiliate_commission_type?: string | null;
+    affiliate_commission_value?: number;
     merchants?: { id: string; name: string } | null;
   } | null;
   wholesale?: {
@@ -69,6 +73,10 @@ export default function AdminProductEditDialog({
   const [isActive, setIsActive] = useState(true);
   const [wsPrice, setWsPrice] = useState("");
   const [wsMin, setWsMin] = useState("1");
+  const [discountType, setDiscountType] = useState("none");
+  const [discountValue, setDiscountValue] = useState("0");
+  const [commissionType, setCommissionType] = useState("none");
+  const [commissionValue, setCommissionValue] = useState("0");
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -85,6 +93,10 @@ export default function AdminProductEditDialog({
     setIsActive(Boolean(product.is_active));
     setWsPrice(wholesale?.wholesale_price != null ? wholesale.wholesale_price.toString() : "");
     setWsMin(wholesale?.min_quantity != null ? wholesale.min_quantity.toString() : "1");
+    setDiscountType(product.discount_type || "none");
+    setDiscountValue(product.discount_value != null ? product.discount_value.toString() : "0");
+    setCommissionType(product.affiliate_commission_type || "none");
+    setCommissionValue(product.affiliate_commission_value != null ? product.affiliate_commission_value.toString() : "0");
     setErrors({});
 
     // Load merchant-specific categories
@@ -115,6 +127,18 @@ export default function AdminProductEditDialog({
       const numMin = parseInt(wsMin, 10);
       if (isNaN(numMin) || numMin < 1) errs.wsMin = "Wholesale minimum must be at least 1.";
     }
+    const priceNum = parseFloat(price) || 0;
+    const numDiscount = parseFloat(discountValue) || 0;
+    const numCommission = parseFloat(commissionValue) || 0;
+    if (discountType !== "none") {
+      if (numDiscount <= 0) errs.discount = "Enter a discount greater than 0.";
+      else if (discountType === "percent" && numDiscount > 100) errs.discount = "Discount cannot exceed 100%.";
+      else if (discountType === "amount" && numDiscount > priceNum) errs.discount = "Discount cannot exceed the price.";
+    }
+    if (commissionType !== "none") {
+      if (numCommission <= 0) errs.commission = "Enter a commission greater than 0.";
+      else if (commissionType === "percent" && numCommission > 100) errs.commission = "Commission cannot exceed 100%.";
+    }
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -134,6 +158,10 @@ export default function AdminProductEditDialog({
         track_inventory: trackInventory,
         available_today: availableToday,
         is_active: isActive,
+        discount_type: discountType === "none" ? null : discountType,
+        discount_value: discountType === "none" ? 0 : parseFloat(discountValue) || 0,
+        affiliate_commission_type: commissionType === "none" ? null : commissionType,
+        affiliate_commission_value: commissionType === "none" ? 0 : parseFloat(commissionValue) || 0,
         updated_at: new Date().toISOString(),
       };
 
@@ -385,6 +413,58 @@ export default function AdminProductEditDialog({
                     {errors.wsMin}
                   </p>
                 )}
+              </div>
+            </div>
+          </div>
+
+          {/* Discount & Affiliate Commission */}
+          <div className="p-3.5 bg-muted/20 border rounded-lg space-y-3">
+            <div>
+              <span className="text-sm font-semibold">Discount & Affiliate Commission (Optional)</span>
+              <p className="text-xs text-muted-foreground">
+                The discount lowers the customer price; commission is paid from the discounted amount.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="admin-edit-discount-type">Discount Type</Label>
+                <Select value={discountType} onValueChange={setDiscountType}>
+                  <SelectTrigger id="admin-edit-discount-type"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No discount</SelectItem>
+                    <SelectItem value="percent">Percent off</SelectItem>
+                    <SelectItem value="amount">Amount off (D)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="admin-edit-discount-value">Discount {discountType === "percent" ? "(%)" : "(D)"}</Label>
+                <Input id="admin-edit-discount-value" type="number" min="0" step="0.01"
+                  value={discountValue} onChange={(e) => setDiscountValue(e.target.value)}
+                  disabled={discountType === "none"}
+                  aria-invalid={!!errors.discount}
+                  aria-describedby={errors.discount ? "admin-edit-discount-err" : undefined} />
+                {errors.discount && <p id="admin-edit-discount-err" className="text-xs text-destructive">{errors.discount}</p>}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="admin-edit-commission-type">Affiliate Commission Type</Label>
+                <Select value={commissionType} onValueChange={setCommissionType}>
+                  <SelectTrigger id="admin-edit-commission-type"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No affiliate program</SelectItem>
+                    <SelectItem value="percent">Percent of sale</SelectItem>
+                    <SelectItem value="amount">Fixed amount per unit (D)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="admin-edit-commission-value">Commission {commissionType === "percent" ? "(%)" : "(D)"}</Label>
+                <Input id="admin-edit-commission-value" type="number" min="0" step="0.01"
+                  value={commissionValue} onChange={(e) => setCommissionValue(e.target.value)}
+                  disabled={commissionType === "none"}
+                  aria-invalid={!!errors.commission}
+                  aria-describedby={errors.commission ? "admin-edit-commission-err" : undefined} />
+                {errors.commission && <p id="admin-edit-commission-err" className="text-xs text-destructive">{errors.commission}</p>}
               </div>
             </div>
           </div>

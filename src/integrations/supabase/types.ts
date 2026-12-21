@@ -14,6 +14,166 @@ export type Database = {
   }
   public: {
     Tables: {
+      affiliate_commissions: {
+        Row: {
+          affiliate_id: string
+          base_amount: number
+          commission_amount: number
+          commission_type: string | null
+          commission_value: number | null
+          created_at: string
+          id: string
+          merchant_id: string | null
+          order_id: string
+          order_item_id: string
+          product_id: string | null
+          status: string
+          wallet_transaction_id: string | null
+        }
+        Insert: {
+          affiliate_id: string
+          base_amount: number
+          commission_amount: number
+          commission_type?: string | null
+          commission_value?: number | null
+          created_at?: string
+          id?: string
+          merchant_id?: string | null
+          order_id: string
+          order_item_id: string
+          product_id?: string | null
+          status?: string
+          wallet_transaction_id?: string | null
+        }
+        Update: {
+          affiliate_id?: string
+          base_amount?: number
+          commission_amount?: number
+          commission_type?: string | null
+          commission_value?: number | null
+          created_at?: string
+          id?: string
+          merchant_id?: string | null
+          order_id?: string
+          order_item_id?: string
+          product_id?: string | null
+          status?: string
+          wallet_transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_commissions_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_commissions_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_commissions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_commissions_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: true
+            referencedRelation: "order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_commissions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_commissions_wallet_transaction_id_fkey"
+            columns: ["wallet_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "wallet_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_links: {
+        Row: {
+          affiliate_id: string
+          code: string
+          created_at: string
+          id: string
+          product_id: string
+          updated_at: string
+        }
+        Insert: {
+          affiliate_id: string
+          code: string
+          created_at?: string
+          id?: string
+          product_id: string
+          updated_at?: string
+        }
+        Update: {
+          affiliate_id?: string
+          code?: string
+          created_at?: string
+          id?: string
+          product_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_links_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_links_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliates: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       audit_acknowledgements: {
         Row: {
           acknowledged_at: string
@@ -1008,7 +1168,9 @@ export type Database = {
       }
       order_items: {
         Row: {
+          affiliate_id: string | null
           created_at: string
+          discount_amount: number
           id: string
           line_total: number
           name_snapshot: string
@@ -1018,7 +1180,9 @@ export type Database = {
           quantity: number
         }
         Insert: {
+          affiliate_id?: string | null
           created_at?: string
+          discount_amount?: number
           id?: string
           line_total: number
           name_snapshot: string
@@ -1028,7 +1192,9 @@ export type Database = {
           quantity: number
         }
         Update: {
+          affiliate_id?: string | null
           created_at?: string
+          discount_amount?: number
           id?: string
           line_total?: number
           name_snapshot?: string
@@ -1038,6 +1204,13 @@ export type Database = {
           quantity?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "order_items_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "order_items_order_id_fkey"
             columns: ["order_id"]
@@ -1455,6 +1628,8 @@ export type Database = {
       }
       products: {
         Row: {
+          affiliate_commission_type: string | null
+          affiliate_commission_value: number
           approval_status: string
           approved_at: string | null
           approved_by: string | null
@@ -1463,6 +1638,8 @@ export type Database = {
           created_at: string
           currency: string
           description: string | null
+          discount_type: string | null
+          discount_value: number
           id: string
           image_path: string | null
           image_paths: string[] | null
@@ -1476,6 +1653,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          affiliate_commission_type?: string | null
+          affiliate_commission_value?: number
           approval_status?: string
           approved_at?: string | null
           approved_by?: string | null
@@ -1484,6 +1663,8 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: string | null
+          discount_type?: string | null
+          discount_value?: number
           id?: string
           image_path?: string | null
           image_paths?: string[] | null
@@ -1497,6 +1678,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          affiliate_commission_type?: string | null
+          affiliate_commission_value?: number
           approval_status?: string
           approved_at?: string | null
           approved_by?: string | null
@@ -1505,6 +1688,8 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: string | null
+          discount_type?: string | null
+          discount_value?: number
           id?: string
           image_path?: string | null
           image_paths?: string[] | null
@@ -2293,6 +2478,10 @@ export type Database = {
       }
       claim_delivery: { Args: { _delivery_id: string }; Returns: boolean }
       claim_dispatched_order: { Args: { _order_id: string }; Returns: boolean }
+      credit_affiliate_for_order: {
+        Args: { _order_id: string }
+        Returns: number
+      }
       credit_merchant_for_order: {
         Args: { _order_id: string; _source?: string }
         Returns: string
@@ -2381,6 +2570,10 @@ export type Database = {
           pickup_lng: number
           recorded_at: string
         }[]
+      }
+      get_or_create_affiliate_link: {
+        Args: { _product_id: string }
+        Returns: string
       }
       get_public_profiles: {
         Args: never
@@ -2499,11 +2692,20 @@ export type Database = {
           total: number
         }[]
       }
+      product_selling_price: {
+        Args: {
+          _discount_type: string
+          _discount_value: number
+          _price: number
+        }
+        Returns: number
+      }
       reclaim_delivery: { Args: { _delivery_id: string }; Returns: boolean }
       reject_delivery: {
         Args: { _delivery_id: string; _reason?: string }
         Returns: boolean
       }
+      resolve_affiliate_code: { Args: { _code: string }; Returns: string }
       run_payroll: {
         Args: {
           _assignment_id: string

@@ -261,6 +261,10 @@ export default function CheckoutPage() {
           gItems.map(i => ({
             order_id: order.id, product_id: i.product_id, name_snapshot: i.name,
             price_snapshot: i.price, quantity: i.quantity, line_total: i.price * i.quantity,
+            affiliate_id: i.affiliate_id ?? null,
+            // Informational snapshot: what the merchant gave up on this line.
+            // The money itself is already reflected in price_snapshot.
+            discount_amount: Math.max(0, (i.list_price ?? i.price) - i.price) * i.quantity,
           }))
         );
         if (iErr) throw iErr;

@@ -198,6 +198,7 @@ export default function WalletPage() {
   const getPartyLabel = (w: WalletRow) => {
     if (w.party_type === 'platform') return 'Platform (App Developer)';
     if (w.party_type === 'ucs_rides') return 'UCS Rides (Business Owner)';
+    if (w.party_type === 'affiliate') return 'Affiliate Wallet';
     if (w.party_type === 'rider' && w.party_id) {
       const riderName = partyNames[w.party_id] || 'Rider';
       const restName = w.merchant_id ? partyNames[w.merchant_id] : null;

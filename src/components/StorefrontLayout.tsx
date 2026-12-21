@@ -1,6 +1,6 @@
 import { ReactNode, FormEvent } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { ShoppingBag, ShoppingCart, User, Package, Store, Search } from "lucide-react";
+import { ShoppingBag, ShoppingCart, User, Package, Store, Search, HandCoins } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
@@ -70,6 +70,9 @@ export default function StorefrontLayout({ children }: { children: ReactNode }) 
             </Button>
             <Button variant="ghost" size="sm" asChild>
               <Link to="/sell" aria-current={location.pathname === "/sell" ? "page" : undefined}><Store className="h-5 w-5 mr-1" aria-hidden="true" />Sell</Link>
+            </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/affiliate" aria-current={location.pathname === "/affiliate" ? "page" : undefined}><HandCoins className="h-5 w-5 mr-1" aria-hidden="true" />Affiliate</Link>
             </Button>
             <Button variant="ghost" size="sm" asChild>
               <Link
@@ -142,6 +145,7 @@ export default function StorefrontLayout({ children }: { children: ReactNode }) 
           <nav aria-label="Legal" className="flex items-center gap-4">
             <Link to="/privacy" className="underline-offset-2 hover:underline">Privacy policy</Link>
             <Link to="/wholesale" className="underline-offset-2 hover:underline">Wholesale</Link>
+            <Link to="/affiliate" className="underline-offset-2 hover:underline">Affiliate program</Link>
             <a href="mailto:support@deliveryace.example" className="underline-offset-2 hover:underline">Contact</a>
           </nav>
         </div>

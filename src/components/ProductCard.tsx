@@ -107,7 +107,7 @@ export default function ProductCard({
         <div className="flex items-center justify-between gap-2 pt-2 mt-auto flex-wrap">
           <span className="font-display text-lg flex items-baseline gap-2 tabular-nums min-w-0">
             D {quote.price.toFixed(2)}
-            {quote.isWholesale && quote.retailPrice != null && (
+            {quote.retailPrice != null && Number(quote.retailPrice) > quote.price && (
               <span className="text-xs text-muted-foreground line-through font-sans tabular-nums">
                 D {Number(quote.retailPrice).toFixed(2)}
               </span>
