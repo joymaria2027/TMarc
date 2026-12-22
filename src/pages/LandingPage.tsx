@@ -62,12 +62,14 @@ export default function LandingPage() {
         {/* Hero: the pitch on the left, the product window on the right */}
         <section className="relative overflow-hidden border-b bg-sidebar text-sidebar-foreground">
           <div className="absolute inset-0" aria-hidden="true">
-            <div className="absolute inset-0 opacity-[0.07]" style={{
-              backgroundImage:
-                'repeating-linear-gradient(105deg, hsl(var(--sidebar-foreground)) 0 1px, transparent 1px 9px)',
-            }} />
-            <div className="absolute -top-40 left-1/3 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />
-            <div className="absolute bottom-0 -right-24 h-72 w-72 rounded-full bg-accent/10 blur-3xl" />
+            <img
+              src="/landing/hero-evening-rain.webp"
+              alt=""
+              className="h-full w-full object-cover object-[62%_50%]"
+            />
+            {/* Ink scrims: the headline sits on the dark left, the window on the warm right. */}
+            <div className="absolute inset-0 bg-gradient-to-r from-sidebar via-sidebar/85 to-sidebar/30" />
+            <div className="absolute inset-0 bg-gradient-to-t from-sidebar via-sidebar/20 to-sidebar/60" />
           </div>
 
           <div className="relative container mx-auto grid items-center gap-12 px-4 py-16 md:py-20 lg:min-h-[84vh] lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">
@@ -261,6 +263,16 @@ export default function LandingPage() {
 
         {/* Closing CTA: the route line runs the width, the type lands on it */}
         <section className="relative overflow-hidden bg-sidebar text-sidebar-foreground">
+          <div className="absolute inset-0" aria-hidden="true">
+            <img
+              src="/landing/closing-market-blue-hour.webp"
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-sidebar/55" />
+            <div className="absolute inset-0 bg-gradient-to-t from-sidebar via-sidebar/35 to-sidebar/65" />
+          </div>
           <svg
             className="pointer-events-none absolute inset-0 h-full w-full opacity-25"
             viewBox="0 0 1440 420"

@@ -18,11 +18,16 @@ export function DoorTile({ kicker, statement, cta, href, primary = false, tone =
       ink ? "overflow-hidden bg-sidebar text-sidebar-foreground" : "bg-card"
     )}>
       {ink && (
-        <div
-          className="absolute inset-0 opacity-[0.08]"
-          aria-hidden="true"
-          style={{ backgroundImage: 'repeating-linear-gradient(115deg, transparent 0 3px, hsl(var(--sidebar-foreground) / 0.25) 4px, transparent 5px)' }}
-        />
+        <div className="absolute inset-0" aria-hidden="true">
+          <img
+            src="/landing/doors-parcel-handoff.webp"
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-sidebar/70" />
+          <div className="absolute inset-0 bg-gradient-to-r from-sidebar via-sidebar/70 to-sidebar/25" />
+        </div>
       )}
       <div className="relative flex flex-col items-start gap-5">
         <p className={cn(
