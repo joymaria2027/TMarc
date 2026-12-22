@@ -245,6 +245,35 @@ describe('LandingPage (public marketing page at "/")', () => {
     expect(card).toBeDefined();
   });
 
+  it('frames the hero as a product window, decorative to assistive tech', () => {
+    renderLanding();
+    const chrome = screen.getByText(/deliveryace · dispatch/i);
+    const win = chrome.closest('[aria-hidden="true"]');
+    expect(win).toBeTruthy();
+    // Chrome, mini rail, map route and row/stat icons all live inside it.
+    expect(win!.querySelectorAll('svg').length).toBeGreaterThan(3);
+  });
+
+  it('gives each audience its own product moment', () => {
+    const { container } = renderLanding();
+    const items = within(container.querySelector('ol')!).getAllByRole('listitem');
+    expect(within(items[0]).getByText(/new offer/i)).toBeInTheDocument();
+    expect(within(items[1]).getByText(/3 riders live/i)).toBeInTheDocument();
+    expect(within(items[2]).getByText('Payout')).toBeInTheDocument();
+  });
+
+  it('commits the doors to one paper and one ink panel', () => {
+    renderLanding();
+    expect(screen.getByText(/you run deliveries/i).closest('div[class*="bg-card"]')).toBeTruthy();
+    expect(screen.getByText(/you need something moved/i).closest('div[class*="bg-sidebar"]')).toBeTruthy();
+  });
+
+  it('keeps the closing route line decorative', () => {
+    renderLanding();
+    const section = screen.getByRole('heading', { name: /accounted for by tonight/i }).closest('section')!;
+    expect(section.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('shows live products in an Icebug-style rail with a shop-all door', async () => {
     renderLanding();
     const rail = await screen.findByRole('region', { name: /fresh from the stores/i });
