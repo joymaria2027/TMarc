@@ -24,3 +24,30 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # Real-browser pass: overflow, clipping, contrast and page errors on the
+  # public routes at desktop, phone and 320px reflow. Screenshots are kept as
+  # artifacts so a redesign shows its evidence, not just a green check.
+  ui-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci --legacy-peer-deps
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm run build
+
+      - run: npm run audit:ui
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-audit
+          path: artifacts/ui-audit
+          retention-days: 14
