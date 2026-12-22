@@ -51,3 +51,6 @@ docs/screencapture-*.png
 
 # Reference screenshots (local research material, ~100MB)
 docs/*.png
+
+# UI audit output (screenshots, report)
+artifacts/
